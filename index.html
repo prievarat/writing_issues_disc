@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Issue Sparker</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS Variables from Design Brief --- */
+        :root {
+            --primary-300: #F9C97A; 
+            --primary-500: #F4A329; 
+            --primary-700: #B45309;
+            --secondary-300: #7EDAD6; 
+            --secondary-500: #2BB6B4; 
+            --secondary-700: #0F766E;
+            --accent-300: #F49DB8; 
+            --accent-500: #E8467B; 
+            --accent-700: #A61E4D;
+            --bg: #FFF7F2; 
+            --surface: #FFFFFF; 
+            --surface-alt: #F5F7FA; 
+            --border: #E6E9EF;
+            --text: #1F2937; 
+            --text-2: #4B5563; 
+            --text-muted: #6B7280; 
+            --text-inverse: #FFFFFF;
+        }
+
+        /* --- Base Setup --- */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        /* --- Layout & Typography --- */
+        h1, h2, h3 {
+            font-family: 'Nunito', sans-serif;
+            margin: 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 750px;
+            padding: 24px;
+            box-sizing: border-box;
+        }
+
+        .header {
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            color: var(--primary-700);
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 16px;
+            color: var(--text-2);
+            margin: 0;
+        }
+
+        /* --- Main Card --- */
+        .card {
+            background-color: var(--surface);
+            border-radius: 16px;
+            padding: 40px 40px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border: 2px solid var(--border);
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .issue-title {
+            font-family: 'Nunito', sans-serif;
+            font-size: 16px;
+            color: var(--secondary-700);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: none; /* Hidden until issue loads */
+        }
+
+        .issue-text {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text);
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        /* --- Buttons --- */
+        button {
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-500);
+            color: var(--text-inverse);
+            padding: 16px 32px;
+            border-radius: 9999px;
+            font-size: 18px;
+            box-shadow: 0 4px 12px rgba(244, 163, 41, 0.3);
+            margin-top: 32px;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-700);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(244, 163, 41, 0.4);
+        }
+
+        .btn-hint {
+            background-color: var(--surface-alt);
+            color: var(--secondary-700);
+            padding: 10px 20px;
+            border-radius: 9999px;
+            font-size: 14px;
+            border: 1px solid var(--border);
+        }
+
+        .btn-hint:hover {
+            background-color: var(--secondary-300);
+            color: var(--text-inverse);
+            border-color: var(--secondary-300);
+        }
+
+        /* --- Word List (Scaffolding) --- */
+        .words-container {
+            width: 100%;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 2px dashed var(--border);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .words-container.show {
+            display: flex;
+        }
+
+        .words-title {
+            font-size: 14px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .word-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .word-pill {
+            background-color: var(--bg);
+            color: var(--text-2);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 16px;
+            border: 1px solid var(--primary-300);
+            transition: all 0.2s ease;
+        }
+
+        .empty-state {
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>🗣️ The Issue Sparker</h1>
+            <p>Ready to speak? Get a topic and build your argument.</p>
+        </div>
+
+        <div class="card" id="issueCard">
+            <div id="issueTitle" class="issue-title">Topic</div>
+            <div id="issueDisplay" class="issue-text empty-state">
+                Click the button below to get your first scenario!
+            </div>
+
+            <button id="hintBtn" class="btn-hint" style="display: none;" onclick="revealWords()">
+                Need some words? 💡
+            </button>
+
+            <div id="wordsContainer" class="words-container">
+                <div class="words-title">Useful Expressions & Content Words</div>
+                <ul class="word-list" id="wordList"></ul>
+            </div>
+        </div>
+
+        <button class="btn-primary" onclick="generateNewIssue()">
+            Give me a topic! ✨
+        </button>
+    </div>
+
+    <script>
+        // The complete database with FULL context + questions.
+        const issuesDatabase = [
+            { title: "Visiting Holy Island", issue: "My friend Brian invited me to join him on Holy Island. How do I cross the causeway safely with the tides, and where can I stay?", words: ["You must check", "The tide times", "In my opinion", "Book a hotel", "Dangerous"] },
+            { title: "Music Lessons", issue: "I want to take music lessons from Mr. Spencer while I am in Cheshire. Which instrument should I learn, and where do we meet for lessons?", words: ["I would prefer", "Play the guitar", "Meet at the school", "Practice hard", "Sounds fun"] },
+            { title: "Fringe Performer", issue: "My friend Rob wants me to be a street performer at a big festival. Should I be a 'living statue' or a musician, and what kind of show should I do?", words: ["I think you should", "Play an instrument", "Stand still", "Earn money", "Entertain people"] },
+            { title: "Highland Trekking", issue: "My friend Ian wants to go on a walking trip in the Scottish Highlands. What special equipment do I need for the weather, and how much does it cost?", words: ["It is important to", "Warm clothes", "Waterproof jacket", "Quite expensive", "A long walk"] },
+            { title: "Newcastle Tours", issue: "I am visiting a friend in Newcastle and need to choose a guided tour. Should I visit the football stadium or see the historical landmarks?", words: ["If I were you", "Famous buildings", "Watch a match", "Take a tour", "More interesting"] },
+            { title: "Stargazing Night", issue: "My friend Chris invited me to a night of astronomy at the Royal Observatory. Which time is best to look through the big telescope, and why is this interesting?", words: ["Late at night", "Look at the stars", "I am interested in", "Clear sky", "Learn about space"] },
+            { title: "Kitchen Job", issue: "I want to earn extra money in Melbourne by working as a kitchen hand. Should I wash dishes or prepare food, and do I need special training?", words: ["I would rather", "Wash up", "Chop vegetables", "It depends on", "No experience needed"] },
+            { title: "Buying a Bike", issue: "I found an ad for a 21-speed bike at my university. What is the price, and can I try riding it before I buy it?", words: ["How much is it?", "Test ride", "Second-hand", "In good condition", "A fair price"] },
+            { title: "Laptop Present", issue: "I want to buy a pink Dell laptop for my sister, but the price is $250. Can I get a discount because there is no power cord?", words: ["Could you lower the price?", "Too expensive", "Buy a charger", "A birthday gift", "Save money"] },
+            { title: "Driving Lessons", issue: "I am studying in London and want to learn to drive on the left side of the road. How much experience do I need, and when do classes start?", words: ["A complete beginner", "Drive on the left", "Book a lesson", "Next week", "Feel nervous"] },
+            { title: "Museum Visit", issue: "My friend Stan suggested visiting the Science Museum in Manchester. What are the best exhibitions to see, and how much is the entrance fee?", words: ["I suggest visiting", "Science history", "Buy a ticket", "Spend the day", "Very educational"] },
+            { title: "London Play", issue: "My friend Mark invited me to see a famous play that won many awards. What is the story about, and where and when is the performance?", words: ["It is about", "A famous actor", "Starts at 8 PM", "Meet outside", "Book seats"] },
+            { title: "Cinema Trip", issue: "My friend Nick invited me to see a hit movie on Saturday. Where should we meet, and what is the best way to get to the cinema?", words: ["Let's meet at", "Take the bus", "Buy popcorn", "Action movie", "On the corner"] },
+            { title: "Animal Volunteer", issue: "I want to volunteer for an animal charity in Cambridge. Why am I a good person for this job, and which tasks would I enjoy most?", words: ["I am good with animals", "Feed the dogs", "Work hard", "Help out", "Care about"] },
+            { title: "Cycle Exhibition", issue: "My friend Josh invited me to an exhibition about bicycles. Why is this interesting, and where exactly is the Design Museum located?", words: ["I love cycling", "Next to the river", "Different designs", "Find the way", "Spend time"] },
+            { title: "Barista Training", issue: "I want to take a course to learn how to make great coffee. Which day would suit me best, and how much is the course fee?", words: ["I am free on", "Learn to make coffee", "Pay for the course", "Useful skill", "Get a certificate"] },
+            { title: "Online Yoga", issue: "I want to take an online yoga course while staying in Amsterdam. Which level is right for me, and how much do the books cost?", words: ["A beginner class", "Relax my mind", "Too difficult", "Buy materials", "Stay healthy"] },
+            { title: "Dog Walking", issue: "I want to make extra money in Greenford by walking two dogs. How long are the walks, and how much will I be paid?", words: ["An hour a day", "Earn extra cash", "In the park", "Friendly dogs", "Part-time job"] },
+            { title: "Youth Club", issue: "My friend Mark in Scotland invited me to join his Youth Club. Should I try indoor archery, karaoke, or go on a weekend trip?", words: ["I would love to", "Sing songs", "Try something new", "Go away", "Have fun together"] },
+            { title: "Housewarming Party", issue: "My friend Katie invited me to a party, but I am too busy to go. How can I say sorry and ask about her new home?", words: ["I am really sorry", "I can't make it", "Congratulations on", "Move in", "Send a gift"] },
+            { title: "Famous Musical", issue: "My friend Dimitri invited me to see a famous musical on Saturday night. Why is this play interesting, and where should we meet?", words: ["Great music", "Sing and dance", "Meet at the station", "Look forward to", "Buy tickets"] },
+            { title: "Summer Camp", issue: "I want to work at an American summer camp to improve my English. Should I choose a sports job or just look after the children?", words: ["I prefer playing sports", "Take care of", "Improve my English", "Work outdoors", "Make friends"] },
+            { title: "Present for Cousin", issue: "I want to buy a 'Zoo Tycoon' computer game for my young cousin. Is the English too hard for him, and how much does it cost?", words: ["He is only young", "Understand the words", "Computer game", "Fun to play", "A bit expensive"] },
+            { title: "Ballet Invite", issue: "My friend José has tickets for a ballet performance, but I cannot go. Can we go out together another time instead?", words: ["What a pity", "I have other plans", "Next weekend", "Go for a coffee", "Thank you anyway"] },
+            { title: "Neighborhood BBQ", issue: "My classmate Jack invited me to a neighborhood cookout in California. Can I bring a friend, and should I bring any food or drinks?", words: ["Is it okay if", "Bring some snacks", "Cook meat", "Meet the neighbors", "Sounds delicious"] },
+            { title: "Portsmouth Sitter", issue: "I want to be a babysitter in Portsmouth to practice my English. Is there a room for me, and how much is the pay?", words: ["Look after kids", "Have my own room", "Pocket money", "Practice speaking", "Live with a family"] },
+            { title: "Dublin Restaurant", issue: "I want to take my parents to a family-run restaurant in Dublin. What are the prices, and are there any special dishes we should try?", words: ["Traditional food", "Not too expensive", "Recommend a dish", "Book a table", "Family-run"] },
+            { title: "Creature Exhibition", issue: "My friend Brian invited me to see models of animals that lived 65 million years ago. When and where should we meet for the program?", words: ["Dinosaur models", "Fascinating", "Meet at noon", "Outside the entrance", "Don't be late"] },
+            { title: "TV Advertisement", issue: "I want to be in a TV ad in London to earn £125 per day. What are the working hours, and what exactly do I have to do?", words: ["Act in a video", "Long day", "Read a script", "Earn good money", "Exciting opportunity"] },
+            { title: "Friday Night Out", issue: "I want to invite my friend Jane to a photography exhibition. Why is the museum a good place for a fun night out?", words: ["Look at photos", "Quiet and relaxing", "Discuss art", "Better than a club", "Spend the evening"] },
+            { title: "Wedding Anniversary", issue: "My friend Andrew invited me to his parents' 25th anniversary BBQ. Should I wear formal clothes, and what is a good present to bring?", words: ["Dress smartly", "Celebrate together", "Buy a nice gift", "Congratulations", "Have a party"] },
+            { title: "Book Advice", issue: "I found a very large second-hand bookshop in Rochester. Which books would my teacher recommend to help me with my English?", words: ["Improve my reading", "Easy to understand", "Second-hand shop", "Ask for advice", "A good story"] },
+            { title: "Flat for Rent", issue: "I need a room in a flat near Lancaster University. How much is the rent, and do I have to help with the housework?", words: ["Share a flat", "Pay every month", "Clean the kitchen", "Near the university", "Quiet room"] },
+            { title: "Surprise Party", issue: "My friends Maria and Pedro are giving a surprise 21st birthday party. Exactly where is the party, and can I bring a friend with me?", words: ["Keep it a secret", "Give directions", "Bring a guest", "Celebrate a birthday", "Have a great time"] },
+            { title: "Exercise at University", issue: "I’m a couch potato starting university, and I want to start a sport like swimming or running. How can I find time to exercise when I have so much homework?", words: ["Make a schedule", "Go for a run", "Stay fit", "Too busy", "It is important to"] },
+            { title: "The Meat Problem", issue: "I’ve been a vegetarian for five years, but my boyfriend’s mother is cooking a big meat stew for his birthday. Should I eat it to be polite, or how do I say no?", words: ["Tell the truth", "I don't eat meat", "Be polite", "Hurt her feelings", "Explain carefully"] },
+            { title: "Becoming a Teacher", issue: "I want to be a teacher, but my family says I am too lazy and moody. Do you think a teacher only needs to be hardworking and patient?", words: ["In my opinion", "Deal with students", "Very stressful", "Explain things clearly", "A tough job"] },
+            { title: "Gap Year in Nepal", issue: "I want to go to Nepal for a year to teach English and help with sports. Is this a good idea for my CV, and what should I ask the organizers?", words: ["Travel abroad", "Gain experience", "Help people", "Cost of living", "Learn a new culture"] },
+            { title: "School Pressure", issue: "I’m very stressed about my exams because my brother and sister are much more successful than me. How can I stop feeling like a disappointment to my parents?", words: ["Talk to them", "Do my best", "Compare myself to", "Feel stressed", "Ask for help"] },
+            { title: "Job vs. Vacation", issue: "I got a great summer job in a play, but now I might miss my family’s big holiday. Should I choose my career or my family?", words: ["A difficult choice", "Go on holiday", "Earn money", "Family is important", "Miss an opportunity"] },
+            { title: "Exam Clothes", issue: "I have a big piano exam and I’m very nervous. Should I wear a formal suit or are clean jeans okay?", words: ["Look smart", "Feel comfortable", "Make a good impression", "Play the piano", "It doesn't matter"] },
+            { title: "The Wrong Grade", issue: "My teacher gave me an 'A' by mistake, but I actually failed the test. Should I tell my parents the truth or keep the high grade?", words: ["Be honest", "Make a mistake", "Feel guilty", "Tell the teacher", "The right thing to do"] },
+            { title: "Student Council", issue: "My school's student council does nothing, and the teachers don't listen. What school problems should I try to change first?", words: ["Improve the food", "More free time", "Listen to students", "Make a difference", "Organize events"] },
+            { title: "Student Loans", issue: "My sister wants to borrow money for university even though our parents already saved enough. Is it a bad idea to start my adult life with debt?", words: ["Owe money", "Pay it back", "Save up", "Financial problems", "Find a job"] },
+            { title: "Lying to Parents", issue: "I want to go to a party where there are no adults, but my host parents won't let me. Should I lie to them so I can go?", words: ["Tell a lie", "Lose their trust", "Find out the truth", "Go to a party", "Not allowed to"] },
+            { title: "The Right Gift", issue: "I want to buy a strategic board game for my 11-year-old nephew. Do you think a boy his age will enjoy a family game?", words: ["Play together", "Get bored", "Follow the rules", "A better idea", "Spend time with"] },
+            { title: "Rude Relative", issue: "My cousin is very mean to waiters and shop workers, and it makes me feel ashamed. How can I tell him to stop being so rude?", words: ["Feel embarrassed", "Treat people nicely", "Have a quiet word", "Bad behavior", "Show respect"] },
+            { title: "New School Bullying", issue: "I moved to a new school and the other kids tease me because I’m a vegetarian. Should I change who I am or tell a teacher?", words: ["Talk to an adult", "Be yourself", "Laugh at me", "Make friends", "Stand up for yourself"] },
+            { title: "Money Trouble", issue: "My sister is always asking for money, but she never buys anything new. How can I find out what she is spending it on?", words: ["Waste money", "Ask her directly", "Lend money", "Keep a secret", "Buy clothes"] },
+            { title: "A Special Present", issue: "I want to dance at my sister’s birthday party, but my mom thinks I should just buy her jewelry. Which gift is better?", words: ["A personal gift", "Cost a lot", "Dance performance", "Memorable", "Show I care"] },
+            { title: "Snow Emergency", issue: "A huge snowstorm stopped all the buses and closed the schools on March 15th. What should people do when the roads are impossible to use?", words: ["Stay at home", "Keep warm", "Dangerous to drive", "Wait for the bus", "Help neighbors"] },
+            { title: "Working Students", issue: "I want to get a job to help my mom pay for things at home. Is it a good idea to work while I am still a student?", words: ["Earn extra money", "Focus on studies", "Get tired", "Time management", "Help my family"] },
+            { title: "Modeling Career", issue: "I want to be a professional model, but my parents want me to be a doctor. What are the good and bad things about modeling?", words: ["Travel the world", "Focus on looks", "Short career", "Earn a lot", "Listen to parents"] },
+            { title: "Shoplifting Sister", issue: "My 12-year-old sister is stealing jewelry from the mall. How can I make her stop without getting her in big trouble?", words: ["Break the law", "Talk to her privately", "Steal things", "Needs help", "A bad habit"] },
+            { title: "Starting Vegetarianism", issue: "I want to stop eating meat, but I don’t know what healthy things to eat instead. Where can I find easy recipes?", words: ["Cook healthy food", "Search online", "Fresh vegetables", "Need protein", "Change my diet"] },
+            { title: "Study Problems", issue: "I keep falling asleep while I’m trying to study for my June exams. How can I stay awake and concentrate better?", words: ["Take a break", "Drink water", "Get enough sleep", "Pass the exam", "Focus on reading"] },
+            { title: "Low Pay", issue: "I was offered a babysitting job, but the pay is very low—only 10 pounds a week. Should I take it because I like the kids?", words: ["Not enough money", "Gain experience", "Enjoy the job", "Ask for more", "Fair price"] },
+            { title: "Future Career", issue: "I love animals and being outside, but I hate sitting in an office. What kind of job would be good for me?", words: ["Work outdoors", "Animals and nature", "Hate office work", "Be a vet", "Protect the environment"] },
+            { title: "Unpaid Work", issue: "I made a sweater for my neighbor, but she didn’t pay me like she promised. What should I do to get my money?", words: ["Remind her", "Break a promise", "Handmade clothes", "Ask politely", "Feel angry"] },
+            { title: "New Guy at School", issue: "I’m starting a new school and I’m scared that nobody will like me. How can I make a good first impression?", words: ["Smile and say hello", "Join a club", "Be polite", "Feel nervous", "Introduce myself"] },
+            { title: "Phone Addiction", issue: "My teachers say I use my mobile phone too much during school breaks. Should phones be allowed at school or not?", words: ["During breaks", "Distract students", "Contact parents", "Useful tool", "Ban mobiles"] },
+            { title: "Volunteering", issue: "I want to help my community, but I can't decide between painting a school or helping at a library. Which job is the most useful?", words: ["Help the community", "Paint the walls", "Organize books", "Work together", "Make a difference"] },
+            { title: "Job Interview", issue: "I have a job interview at a travel agency and I am very worried. What should I wear and how should I act?", words: ["Dress professionally", "Answer questions", "Be confident", "Travel agency", "Arrive on time"] },
+            { title: "Internet Safety", issue: "My little sister is on the internet all night talking to people she doesn't know. How can I help her stay safe?", words: ["Talk to strangers", "Share personal info", "Be careful", "Explain the dangers", "Protect her"] },
+            { title: "Eating Habits", issue: "My friend is skipping lunch and counting calories for everything she eats. Does she have a serious problem, and how can I help?", words: ["Skip meals", "Lose weight", "Unhealthy", "Talk to a doctor", "Worry about her"] },
+            { title: "TV Fights", issue: "The kids I babysit fight over the TV all night. What other fun things can we do without the television?", words: ["Play board games", "Draw pictures", "Turn off the TV", "Argue with each other", "Read a story"] },
+            { title: "Self-Study", issue: "My school doesn't teach Italian, so I want to learn it all by myself in one year. Is this possible or is it too hard?", words: ["Learn alone", "Watch videos", "Practice grammar", "Need a teacher", "A big challenge"] },
+            { title: "Summer Courses", issue: "I need to choose two fun courses to take with my exchange student friend. Should we try yoga, dancing, or art?", words: ["Try something creative", "Relaxing", "Have fun together", "Learn to paint", "Stay active"] }
+        ];
+
+        let currentIssueIndex = -1;
+
+        const issueTitle = document.getElementById('issueTitle');
+        const issueDisplay = document.getElementById('issueDisplay');
+        const hintBtn = document.getElementById('hintBtn');
+        const wordsContainer = document.getElementById('wordsContainer');
+        const wordList = document.getElementById('wordList');
+
+        function generateNewIssue() {
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * issuesDatabase.length);
+            } while (newIndex === currentIssueIndex && issuesDatabase.length > 1);
+            
+            currentIssueIndex = newIndex;
+            const selectedData = issuesDatabase[currentIssueIndex];
+
+            // Update UI
+            issueTitle.style.display = 'block';
+            issueTitle.textContent = selectedData.title;
+            
+            issueDisplay.classList.remove('empty-state');
+            issueDisplay.textContent = selectedData.issue;
+
+            // Reset hint area
+            wordsContainer.classList.remove('show');
+            hintBtn.style.display = 'inline-flex';
+            
+            // Populate words
+            wordList.innerHTML = '';
+            selectedData.words.forEach(word => {
+                const li = document.createElement('li');
+                li.className = 'word-pill';
+                li.textContent = word;
+                wordList.appendChild(li);
+            });
+        }
+
+        function revealWords() {
+            hintBtn.style.display = 'none';
+            wordsContainer.classList.add('show');
+        }
+    </script>
+</body>
+</html>
